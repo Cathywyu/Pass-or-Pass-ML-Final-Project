@@ -1,0 +1,3 @@
+,7 days after outage: MAE (fold 3),7 days after outage: bias (fold 3),fold 4 MAE,fold 5 MAE,test 2024 MAE,test 2024 RMSE
+"V2: outage rows excluded, features as recorded (= v6 delivered)",0.24545847801729465,-0.09314981210759883,0.20411006540957752,0.20774877870677955,0.250240326758665,0.3657083763896763
+"V3: lags, rolling, nearby, drop-offs, profiles recomputed without the outage",0.21268258230989517,-0.00776373151949059,0.20207032963880664,0.20809186337983918,0.2511185836519103,0.3648335195272604
