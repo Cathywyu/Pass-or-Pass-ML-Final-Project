@@ -1,0 +1,14 @@
+group,columns,mean_share_kept,kept_in_all_5_folds
+ADDED: borough,5,0.6,2
+ADDED: month,11,0.4,2
+ADDED: redundant history,4,0.5,2
+ADDED: slope x borough,10,0.38,2
+ADDED: slope x zone tier,12,0.7166666666666667,8
+ADDED: trend,4,1.0,4
+day-of-week dummy,6,0.6666666666666666,3
+hour dummy,23,0.7999999999999999,17
+hour x weekend,23,0.6434782608695653,13
+hour-specific slope,46,0.5391304347826087,20
+numeric / holiday,21,0.7238095238095238,14
+weather dummy,6,0.5666666666666667,1
+zone dummy,262,0.5312977099236641,120

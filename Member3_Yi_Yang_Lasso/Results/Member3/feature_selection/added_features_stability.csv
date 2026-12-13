@@ -1,0 +1,47 @@
+feature,group,share of folds non-zero
+borough_Brooklyn,ADDED: borough,1.0
+borough_EWR,ADDED: borough,0.6
+borough_Manhattan,ADDED: borough,0.2
+borough_Queens,ADDED: borough,0.2
+borough_Staten Island,ADDED: borough,1.0
+month_Apr,ADDED: month,0.2
+month_Aug,ADDED: month,0.6
+month_Dec,ADDED: month,0.0
+month_Feb,ADDED: month,0.0
+month_Jul,ADDED: month,0.8
+month_Jun,ADDED: month,0.2
+month_Mar,ADDED: month,1.0
+month_May,ADDED: month,1.0
+month_Nov,ADDED: month,0.0
+month_Oct,ADDED: month,0.2
+month_Sep,ADDED: month,0.4
+log_avg_dur_2h,ADDED: redundant history,1.0
+log_dropoffs_2h,ADDED: redundant history,0.0
+log_nearby_sum,ADDED: redundant history,1.0
+log_roll_2,ADDED: redundant history,0.0
+log_lag_1_x_Brooklyn,ADDED: slope x borough,1.0
+log_lag_1_x_EWR,ADDED: slope x borough,0.0
+log_lag_1_x_Manhattan,ADDED: slope x borough,0.0
+log_lag_1_x_Queens,ADDED: slope x borough,0.8
+log_lag_1_x_Staten Island,ADDED: slope x borough,0.0
+prof_dowhour_all_x_Brooklyn,ADDED: slope x borough,1.0
+prof_dowhour_all_x_EWR,ADDED: slope x borough,0.2
+prof_dowhour_all_x_Manhattan,ADDED: slope x borough,0.0
+prof_dowhour_all_x_Queens,ADDED: slope x borough,0.8
+prof_dowhour_all_x_Staten Island,ADDED: slope x borough,0.0
+log_lag_1_x_tier1,ADDED: slope x zone tier,1.0
+log_lag_1_x_tier2,ADDED: slope x zone tier,1.0
+log_lag_24_x_tier1,ADDED: slope x zone tier,0.4
+log_lag_24_x_tier2,ADDED: slope x zone tier,0.2
+log_lag_2_x_tier1,ADDED: slope x zone tier,1.0
+log_lag_2_x_tier2,ADDED: slope x zone tier,1.0
+log_roll_24_x_tier1,ADDED: slope x zone tier,1.0
+log_roll_24_x_tier2,ADDED: slope x zone tier,0.0
+prof_dowhour_all_x_tier1,ADDED: slope x zone tier,1.0
+prof_dowhour_all_x_tier2,ADDED: slope x zone tier,1.0
+prof_hour_7d_x_tier1,ADDED: slope x zone tier,1.0
+prof_hour_7d_x_tier2,ADDED: slope x zone tier,0.0
+asinh_trend_1h,ADDED: trend,1.0
+asinh_trend_2h,ADDED: trend,1.0
+asinh_trend_daily,ADDED: trend,1.0
+asinh_trend_weekly,ADDED: trend,1.0
