@@ -1,0 +1,2 @@
+comparison,MAE difference,95% CI low,95% CI high,LR v6 + MAE cal. better on share of days,significant (5%)
+LR v6 + MAE cal. − xgboost_mae,0.0026938258200672246,0.0017619373892748147,0.0037010857218997685,0.27595628415300544,yes
