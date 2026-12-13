@@ -10,24 +10,27 @@ md(r"""
 
 **Author:** Yi Yang (UNI: yy3768)
 
-**Question.** Member 2 picked the common linear features by group-wise backward elimination on CV. The groups dropped
-were `month`, `trend`, `borough` and a few redundant columns. Does an automatic, data-driven selector, the Lasso, agree
-when it is given *all* candidate features at once?
+**Question.** The common linear feature set leaves out several candidates, for three different reasons:
+* Member 2 removed `month` and `trend` by group-wise **backward elimination** on CV MAE.
+* He tested slope interactions by zone tier and by borough as **CV additions** (his §14) and did not keep them.
+* `borough` dummies and near-duplicate history columns were **excluded by design** before any fitting.
+
+Does an automatic, data-driven selector, the Lasso, agree when it is given *all* of these candidates at once?
 
 **Team rule.** The main comparison table uses the common 387 features for every model (`Member3_Lasso.ipynb`). This
 notebook is **extra analysis**: it adds the dropped candidates back and lets the L1 penalty choose.
 
 **Candidate set** = the 387 common columns, plus:
 
-| added group | columns | transform | why it was dropped by Member 2 |
+| added group | columns | transform | why it is not in the common set |
 |---|---|---|---|
-| month | 11 one-hot (base Jan) | – | validation month never seen in training → systematic bias |
-| trend | `trend_1_hour`, `trend_2_hour`, `trend_daily`, `trend_weekly` | asinh, standardised | removing it improved CV MAE |
-| borough | 5 one-hot (base Bronx) | – | exact linear combination of the zone dummies |
-| redundant history | `rolling_mean_2`, `dropoffs_recent_2h`, `nearby_demand_sum` | log1p, standardised | near-duplicates of included columns |
-| duration 2h | `avg_duration_recent_2h` | log, standardised | near-duplicate |
-| slope × zone tier | 6 features × 2 tiers | standardised feature × tier indicator | tested in Member 2 §14, not kept |
-| slope × borough | `log_lag_1`, `prof_dowhour_all` × 5 boroughs | | tested in Member 2 §14, not kept |
+| month | 11 one-hot (base Jan) | – | backward elimination (validation month never seen in training → systematic bias) |
+| trend | `trend_1_hour`, `trend_2_hour`, `trend_daily`, `trend_weekly` | asinh, standardised | backward elimination (differences of lags already included) |
+| borough | 5 one-hot (base Bronx) | – | excluded by design: exact linear combination of the zone dummies |
+| redundant history | `rolling_mean_2`, `dropoffs_recent_2h`, `nearby_demand_sum` | log1p, standardised | excluded by design: near-duplicates of included columns |
+| duration 2h | `avg_duration_recent_2h` | log, standardised | excluded by design: near-duplicate |
+| slope × zone tier | 6 features × 2 tiers | standardised feature × tier indicator | tested as a CV addition (Member 2 §14): no gain in CV MAE |
+| slope × borough | `log_lag_1`, `prof_dowhour_all` × 5 boroughs | | tested as a CV addition (Member 2 §14): CV MAE worse |
 
 All columns are standardised before the penalty (glmnet-style, version (b) of the main notebook), so the L1 penalty
 treats every candidate equally. α is chosen on the clean CV, and the conventions are the same as in the main notebook.
@@ -248,7 +251,7 @@ md(r"""
    Its best clean CV MAE is **0.2061** (α ≈ 5.6e-4, 246 non-zero coefficients). The common 387 columns reach **0.2030**.
    The full set is worse in **all 5 folds** (by +0.0006 to +0.0059 per fold). On the 2024 test it is also worse:
    0.2513 versus 0.2489 for the common-feature Lasso and 0.2502 for LR v6.
-2. **The Lasso keeps many features that backward elimination dropped:**
+2. **The Lasso keeps many of the excluded candidates:**
    * all four **trend** features, in every fold;
    * most of the **slope × zone-tier** interactions;
    * a few **month** dummies (Mar, May, Jul);
@@ -257,8 +260,9 @@ md(r"""
 
    These are kept because they improve the *in-sample* penalised fit. The Lasso picks features by how well they fit the
    training data. CV only tunes one global α, so it cannot drop a single feature that fits the training months but does
-   not carry over to a new month. Member 2's group-wise backward elimination scores every group directly on
-   out-of-sample CV, and that is why it removed them.
+   not carry over to a new month. Month and trend, and the two slope groups, had already been judged on
+   out-of-sample CV by Member 2. Borough and the near-duplicates were excluded by design and are tested out of sample
+   for the first time here. Adding them back does not help either.
 3. **Month is not the main culprit.** Removing the month dummies from the full set changes the 2024 MAE only from 0.2513
    to 0.2515. The damage comes mostly from trend and from the extra slope interactions, the groups that fit the training
    period best.
@@ -271,7 +275,7 @@ md(r"""
 
 **Conclusion for the report.** The Lasso confirms the *core* of the common feature set. It does **not** confirm that
 adding back month, trend, borough or the extra interactions helps: they lower the out-of-sample accuracy (CV and test).
-So the common 387 features, chosen by CV-based backward elimination, remain the better choice for every model. The Lasso
+So the common 387 features remain the better choice for every model. The Lasso
 is useful for **ranking** features, not as an automatic selector for prediction here.
 """)
 

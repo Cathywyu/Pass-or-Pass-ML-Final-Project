@@ -89,7 +89,12 @@ We fitted the path on 2023 and recorded, for each feature, the largest α at whi
 
 ### Extra analysis · Lasso as an automatic feature selector
 
-Member 2 removed several candidate groups by CV-based backward elimination: month, trend, borough, near-duplicate history columns and additional slope interactions. We added them back, giving **433 candidate columns**, standardised them all, and let the Lasso choose. [Notebook](Notebooks/Member3_Lasso_FeatureSelection.ipynb) · [Results](Results/Member3/feature_selection/)
+The shared feature set leaves out several candidates, for three different reasons:
+- Member 2 removed **month** and **trend** by CV-based backward elimination.
+- He tested **slope interactions by zone tier and by borough** as CV additions and did not keep them, because they did not lower CV MAE.
+- **Borough** dummies and **near-duplicate history columns** were excluded by design before any fitting. Borough is an exact linear combination of the zone dummies, and the others duplicate included columns.
+
+We added all of them back, giving **433 candidate columns**, standardised them all, and let the Lasso choose. [Notebook](Notebooks/Member3_Lasso_FeatureSelection.ipynb) · [Results](Results/Member3/feature_selection/)
 
 | Feature set | α (CV) | Non-zero | CV MAE | 2024 MAE |
 |---|---:|---:|---:|---:|
@@ -99,9 +104,9 @@ Member 2 removed several candidate groups by CV-based backward elimination: mont
 
 **What the Lasso keeps.** It keeps all four trend features in every fold, and most tier slope interactions. It keeps only a few of the month and borough dummies ([stability](Results/Member3/feature_selection/selection_stability_by_group.csv)).
 
-**What happens to accuracy.** Out-of-sample accuracy gets worse in **all five folds** and on 2024. The Lasso selects features by their penalised fit to the *training* data, and CV only tunes one global α. Backward elimination scores each group out of sample.
+**What happens to accuracy.** Out-of-sample accuracy gets worse in **all five folds** and on 2024. The Lasso selects features by their penalised fit to the *training* data, and CV only tunes one global α. So it cannot reject a single feature that fits the training months but does not carry over to a new month. For borough and the near-duplicates, which were excluded by design, this is the first out-of-sample test, and adding them back does not help either.
 
-**Conclusion.** The Lasso confirms the core of the shared feature set, but it is not a substitute for CV-based selection.
+**Conclusion.** The Lasso confirms the core of the shared feature set. The excluded candidates lower out-of-sample accuracy when added back, so the shared set remains the better choice, and the L1 penalty is not a substitute for out-of-sample selection.
 
 ### Cost and amount of training data
 
