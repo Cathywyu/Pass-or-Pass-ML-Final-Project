@@ -1,0 +1,13 @@
+,retained_rows_with_outage_affected_history
+avg_duration_recent_3h,789
+dropoffs_recent_3h,789
+lag_1,263
+lag_168,21829
+lag_2,526
+lag_24,6312
+lag_3,789
+nearby_demand_mean,257
+rolling_mean_168,44184
+rolling_mean_24,6312
+trend_1_hour,526
+trend_daily,6312

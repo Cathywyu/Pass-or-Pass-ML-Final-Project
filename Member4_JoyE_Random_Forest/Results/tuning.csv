@@ -1,0 +1,6 @@
+candidate,n_estimators,max_depth,min_samples_leaf,max_features,cv_mae,cv_rmse,cv_mase
+more_trees,64,18,9,0.75,0.212458,0.326237,0.954445
+balanced,32,18,9,0.75,0.212879,0.327248,0.956336
+fewer_features,32,18,9,0.40,0.213015,0.327209,0.956942
+shallow,32,12,18,0.75,0.213763,0.329035,0.960291
+deeper,32,24,5,0.75,0.214224,0.327038,0.962395
