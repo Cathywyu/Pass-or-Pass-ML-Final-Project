@@ -2,7 +2,7 @@
 note that the original data is very large and it's stored in drive: https://drive.google.com/drive/folders/1nlZuzq2eBmctdHHpGbemKx4dQdIuansO?usp=drive_link
 ## 1. Overview
 
-This component prepares the shared datasets for the NYC taxi-demand forecasting project and establishes three reference forecasting models. The objective is to forecast hourly Yellow Taxi pickups by taxi zone using information available before the prediction hour.
+This component prepares the shared datasets for the NYC taxi-demand forecasting project and establishes five reference forecasting models. The objective is to forecast hourly Yellow Taxi pickups by taxi zone using information available before the prediction hour.
 
 The target is `log_pickups = log(1 + pickups)`. The study covers January 2023 through December 2024, with expanding-window validation in 2023 and a final holdout in 2024.
 
@@ -77,6 +77,8 @@ This dataset supports cross-market forecasting and feature experiments. Member 2
 | Historical Mean | Average training-period log demand by zone, weekday and hour |
 | Holiday-aware Baseline | Historical mean additionally grouped by holiday status; fallback to the standard historical mean when a group is unavailable |
 | Weekly Seasonal Baseline | `log(1 + lag_168)` for the same zone |
+| Historical Median | Median instead of mean in each zone × weekday × hour cell; the MAE-optimal point forecast |
+| Level-adjusted Mean | Historical mean plus the zone's average error over the previous 168 hours (at least 24 hours needed); follows slow changes in demand |
 
 Historical averages are estimated separately using only the training observations of each fold. The weekly baseline uses previously observed demand rather than recursively predicted demand.
 
@@ -91,19 +93,23 @@ Historical averages are estimated separately using only the training observation
 | 5 | Jan–Oct 2023 | Nov 2023 |
 | Final | Jan–Dec 2023 | Jan–Dec 2024 |
 
-MAE, RMSE and MASE are evaluated on the log-demand scale. CV results are equally weighted across the five folds. MASE divides evaluation MAE by the weekly seasonal baseline MAE in the corresponding training period. For team-wide comparison, use the shared `sf.mase_scale` convention, which retains the original training-period observations in the scaling denominator.
+MAE, RMSE and MASE are evaluated on the log-demand scale, and bias is the mean of (prediction − actual). CV results are equally weighted across the five folds. MASE uses the shared `sf.mase_scale` denominators, computed on the full panel before the outage is removed: January–June 2023 for CV (0.2207) and all of 2023 for the 2024 test (0.2405). The 2024 MASE values are therefore directly comparable with the shared evaluation of the other models.
 
 ### Baseline results after outage exclusion
 
-| Model | CV MAE | CV RMSE | CV MASE | 2024 MAE | 2024 RMSE | 2024 MASE |
-|---|---:|---:|---:|---:|---:|---:|
-| Historical Mean | 0.2063 | 0.3295 | 0.9178 | 0.2692 | 0.4267 | 1.1418 |
-| Holiday-aware Baseline | 0.2058 | 0.3291 | 0.9159 | 0.2676 | 0.4249 | 1.1348 |
-| Weekly Seasonal Baseline | 0.2481 | 0.4806 | 1.1041 | 0.2974 | 0.5094 | 1.2614 |
+| Model | CV MAE | CV RMSE | CV MASE | 2024 MAE | 2024 RMSE | 2024 MASE | 2024 Bias |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Historical Mean | 0.2063 | 0.3295 | 0.9344 | 0.2692 | 0.4267 | 1.1195 | −0.1056 |
+| Holiday-aware Baseline | 0.2058 | 0.3291 | 0.9324 | 0.2676 | 0.4249 | 1.1126 | −0.1054 |
+| Weekly Seasonal Baseline | 0.2481 | 0.4806 | 1.1240 | 0.2974 | 0.5094 | 1.2367 | −0.0017 |
+| Historical Median | 0.1781 | 0.3572 | 0.8070 | 0.2543 | 0.4669 | 1.0573 | −0.1565 |
+| Level-adjusted Mean | 0.2052 | 0.3237 | 0.9296 | 0.2677 | 0.3873 | 1.1132 | −0.0004 |
 
-The historical averaging models outperform the weekly seasonal baseline. Holiday information provides a modest improvement overall. The weekly baseline remains particularly sensitive to the September data anomaly, with September validation MAE of 0.2975 even after directly affected rows are excluded.
+The historical averaging models outperform the weekly seasonal baseline. Holiday information gives only a small improvement. The weekly baseline is particularly sensitive to the September data anomaly, with a September validation MAE of 0.2975 even after directly affected rows are excluded.
 
-The executed baseline notebook currently reports MASE using an outage-filtered training denominator. The table preserves the executed notebook results without recalculation. These MASE values use a different scaling denominator from the shared evaluation framework and should not be compared directly with its MASE values. Harmonizing the denominator is a possible future improvement; it does not require retraining the baseline models. MAE and RMSE are independent of this scaling difference.
+The historical median has the lowest MAE but a higher RMSE and a strong negative bias, so it should be compared with the MAE-calibrated versions of the other models. The level-adjusted mean removes the bias of the historical mean and lowers the 2024 RMSE by 9 %, but barely changes MAE.
+
+Every baseline is 20–43 % worse on 2024 than in CV. The weekly seasonal baseline has no fitted parameters, yet its MAE is 20–35 % higher in every month of 2024 than in the same month of 2023. The CV-to-test gap is therefore mainly a property of the 2024 data, not overfitting.
 
 ## 7. Shared data handover
 
@@ -133,6 +139,7 @@ taxi = pd.read_parquet(CLEANED_DIR + 'yellow_final_2023_2024_v2.parquet')
 | `hvfhv_cleaning_log.csv` | Monthly HVFHV cleaning statistics |
 | `baseline_performance_comparison.csv` | Baseline CV and test metrics |
 | `baseline_predictions_2024.parquet` | Baseline log forecasts for the holdout |
+| `predictions_2024_baselines.parquet` | All five baselines with the team's column names, for `evaluate_all_models.py` |
 
 ### Modeling guidelines
 
@@ -142,7 +149,7 @@ taxi = pd.read_parquet(CLEANED_DIR + 'yellow_final_2023_2024_v2.parquet')
 - Initial lag and rolling-window missing values are retained in the shared panel. Handle them consistently with the chosen modeling pipeline.
 - Use chronological splits, not random train/test splits. Apply the shared outage mask to training rows and report the validation treatment explicitly.
 - Predictions should remain on the log scale for shared evaluation. Apply `numpy.expm1` when predicted pickup counts are needed.
-- Baseline prediction columns are `pred_log_mean`, `pred_holiday` and `pred_weekly`. When integrating into the shared evaluation file, map these to `pred_hist_mean`, `pred_holiday_mean` and `pred_weekly_naive`, respectively.
+- Baseline prediction columns in `baseline_predictions_2024.parquet` are `pred_log_mean`, `pred_holiday`, `pred_weekly`, `pred_median` and `pred_level`. `predictions_2024_baselines.parquet` holds the same forecasts as `pred_hist_mean`, `pred_holiday_mean`, `pred_weekly_naive`, `pred_hist_median` and `pred_hist_mean_level`, ready for the shared evaluation.
 
 ## 8. Data quality and limitations
 
@@ -170,13 +177,13 @@ Local timestamps omit the nonexistent spring hour and combine the repeated autum
 
 ## 9. Reproducibility and version policy
 
-This README documents the existing dataset versions and executed baseline results. No datasets, model predictions or evaluation outputs are changed as part of this documentation update.
+This README documents the existing dataset versions and executed baseline results. The shared datasets are unchanged; the baseline notebook only adds its own prediction and metric files.
 
 Run the notebooks in the following order with the shared Drive folder available:
 
 1. `Part1_Data_Collection_and_Cleaning.ipynb` — Yellow Taxi cleaning, aggregation and feature engineering.
 2. `Part1_HVFHV_Preparation.ipynb` — ride-hailing aggregation and lag features.
-3. `Part_1_Outage_Fix.ipynb` — outage investigation and adjustment exploration; do not overwrite the shared panel without team agreement.
+3. `Part_1_Outage_Fix.ipynb` (kept in the shared Drive folder, not in this repository) — outage investigation and adjustment exploration; do not overwrite the shared panel without team agreement.
 4. `2_1_Historical_Mean.ipynb` — baseline estimation, validation, holdout evaluation and result export using the shared `shared_features.py` outage mask.
 
 The baseline notebook requires Pandas, NumPy, Matplotlib, a Parquet engine and the shared feature module. Data preparation additionally uses GeoPandas, Meteostat and holidays. Keep the shared data version fixed when reproducing the team's final modeling results.
