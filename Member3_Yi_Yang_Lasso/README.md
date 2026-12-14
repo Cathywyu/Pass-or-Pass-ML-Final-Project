@@ -108,6 +108,10 @@ We added all of them back, giving **433 candidate columns**, standardised them a
 
 **Conclusion.** The Lasso confirms the core of the shared feature set. The excluded candidates lower out-of-sample accuracy when added back, so the shared set remains the better choice, and the L1 penalty is not a substitute for out-of-sample selection.
 
+### Yellow vs. ride-hail data
+
+This comparison is not repeated for the Lasso. The project poses it as a team-level question, and it is answered by [Member 2's linear regression (Section 21)](../Member2_Riley_Linear_Regression/Notebooks/Member2_Linear_Regression.ipynb) and [Member 4's random forest](../Member4_JoyE_Random_Forest/README.md). The linear-regression result: yellow and ride-hail demand are highly correlated city-wide (≈ 0.95), but adding the other service's lags and profiles changes either forecast's MAE by at most 0.2%. On identical features the Lasso ties the linear regression in accuracy, so it would not change this conclusion.
+
 ### Cost and amount of training data
 
 We trained on the last k months of 2023 and tested on 2024, at α = 1e-4 ([learning curve](Results/Member3/learning_curve.csv), [cost](Results/Member3/cost_time_memory.csv)).
